@@ -75,6 +75,22 @@ const jsonLd = {
         'https://www.instagram.com/waridiwellness.spa',
         'https://www.tiktok.com/@waridiwellness',
       ],
+      potentialAction: {
+        '@type': 'ReserveAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: 'https://waridiwellnessspa.com/#prebook',
+          inLanguage: 'en-US',
+          actionPlatform: [
+            'http://schema.org/DesktopWebPlatform',
+            'http://schema.org/MobileWebPlatform',
+          ],
+        },
+        result: {
+          '@type': 'Reservation',
+          name: 'Spa appointment at Waridi Wellness Spa',
+        },
+      },
     },
     {
       '@type': 'HealthAndBeautyBusiness',

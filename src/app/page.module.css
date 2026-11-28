@@ -68,6 +68,23 @@
   border-color: var(--gold);
   color: var(--white);
 }
+.headerPhone {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 7px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+.headerPhone:hover { color: var(--gold); }
+.headerPhone .material-icons {
+  color: var(--gold);
+  font-size: 17px;
+}
 
 /* ─── Header: transparent over dark hero ─────────────────────────────────── */
 /* Override header background when it sits on top of the dark hero */
@@ -901,6 +918,15 @@
     0 25px 50px rgba(44, 34, 30, 0.09),
     inset 0 1px 2px rgba(255, 255, 255, 0.80);
 }
+.bookingCardEyebrow {
+  display: inline-block;
+  color: var(--gold);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
 .bookingCardH3 {
   font-family: 'Playfair Display', serif;
   font-size: 1.8rem;
@@ -952,6 +978,60 @@
   border-color: var(--gold);
   background: rgba(255, 255, 255, 0.95);
   box-shadow: 0 0 0 4px rgba(197, 155, 39, 0.10);
+}
+.formField select,
+.formField textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid rgba(197, 155, 39, 0.22);
+  border-radius: 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  background: rgba(253, 251, 247, 0.80);
+  color: var(--text-dark);
+  outline: none;
+  transition: all 0.2s ease;
+}
+.formField select { cursor: pointer; }
+.formField textarea { resize: vertical; min-height: 76px; }
+.formField select:focus,
+.formField textarea:focus {
+  border-color: var(--gold);
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 4px rgba(197, 155, 39, 0.10);
+}
+.bookingFormRow {
+  display: flex;
+  gap: 12px;
+}
+.bookingFormRow .formField {
+  flex: 1;
+  min-width: 0;
+}
+.optional {
+  color: var(--text-muted);
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.inlinePhone {
+  color: var(--gold);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.inlinePhone:hover { color: var(--gold-hover); }
+.bookingPrivacyNote {
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin: 8px 0 0;
+  font-weight: 300;
+}
+.bookingPrivacyNote a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 /* WhatsApp gradient button */
@@ -1181,6 +1261,7 @@
   .treatmentGrid { grid-template-columns: 1fr 1fr; }
   .offerCard { padding: 48px 36px; }
   .locationInner { gap: 40px; }
+  .headerPhoneText { display: none; }
 }
 
 @media (max-width: 760px) {
@@ -1214,6 +1295,7 @@
   /* Grids */
   .featureGrid,
   .treatmentGrid { grid-template-columns: 1fr; }
+  .bookingFormRow { flex-direction: column; }
   .menuToolbar { align-items: stretch; flex-direction: column; }
   .categoryFilters {
     flex-wrap: nowrap;

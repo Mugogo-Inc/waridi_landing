@@ -12,6 +12,9 @@ const WA_MSG_DEFAULT = encodeURIComponent(
   'Hello! I want to pre-book for Waridi Wellness Spa in December and claim my 20% off + Free Transport.'
 )
 const WA_LINK = `https://wa.me/${WA_NUMBER}?text=${WA_MSG_DEFAULT}`
+const PHONE_DISPLAY = '+255 776 583 434'
+const PHONE_LINK = 'tel:+255776583434'
+const BOOKING_MIN_DATE = '2026-12-01'
 const MAPS_LINK =
   'https://www.google.com/maps/place/Waridi+Wellness+Spa/@-5.7280604,39.3099939,17z/data=!3m1!4b1!4m6!3m5!1s0x4ef7a1f8fb530f47:0x19b9156216f10d!8m2!3d-5.7280604!4d39.3099939!16s%2Fg%2F11z_67f6k5?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D'
 
@@ -315,9 +318,19 @@ export default function HomePage() {
             <ul className={styles.navLinks}>
               <li><a href="#hero">Home</a></li>
               <li><a href="#treatments">Treatments</a></li>
-              <li><a href="#prebook">Contact</a></li>
+              <li><a href="#prebook">Book Online</a></li>
             </ul>
           </nav>
+
+          <a
+            href={PHONE_LINK}
+            id="header-phone-link"
+            className={styles.headerPhone}
+            aria-label={`Call Waridi Wellness Spa at ${PHONE_DISPLAY}`}
+          >
+            <span className="material-icons" aria-hidden="true">phone</span>
+            <span className={styles.headerPhoneText}>{PHONE_DISPLAY}</span>
+          </a>
 
           <button
             id="header-wa-btn"
@@ -363,7 +376,7 @@ export default function HomePage() {
               {/* CTAs */}
               <div className={`${styles.heroActions} ${styles.heroStagger4}`}>
                 <a id="hero-cta-btn" href="#prebook" className={styles.heroBtnPrimary}>
-                  Claim 20% Off + Free Transport
+                  Book Online — Claim 20% Off
                   <i className="material-icons" style={{fontSize:'18px'}}>arrow_forward</i>
                 </a>
                 <a id="hero-explore-btn" href="#treatments" className={styles.heroBtnGlass}>
@@ -439,29 +452,92 @@ export default function HomePage() {
                 </ul>
               </div>
 
-              {/* Right — booking card */}
-              <div className={styles.glassBookingCard}>
-                <h3 className={styles.bookingCardH3}>Secure Early Bird Privileges</h3>
+              {/* Right — online booking card */}
+              <div className={styles.glassBookingCard} id="online-booking">
+                <span className={styles.bookingCardEyebrow}>Online booking &amp; self-scheduling</span>
+                <h3 className={styles.bookingCardH3}>Book Your Visit Online</h3>
                 <p className={styles.cardSub}>
-                  No payment required now. Lock in your launch discount instantly via WhatsApp.
+                  Choose a treatment, date, and time. No payment required now — we&apos;ll confirm your appointment on WhatsApp.
                 </p>
 
                 <form
                   id="prebook-form"
+                  data-booking-widget="waridi-online-booking"
                   className={styles.premiumForm}
                   onSubmit={(e) => {
                     e.preventDefault()
                     const fd = new FormData(e.currentTarget)
-                    const name  = fd.get('name')  as string
-                    const hotel = fd.get('hotel') as string
-                    const msg = encodeURIComponent(
-                      `Hello! I want to pre-book my spot for Waridi Wellness Spa this December and claim my 20% off + free transport 🌸\n\nName: ${name}\nHotel / Location in Nungwi: ${hotel}`
-                    )
-                    window.open(`https://wa.me/${WA_NUMBER}?text=${msg}`, '_blank')
+                    const service = String(fd.get('service') ?? '').trim()
+                    const date = String(fd.get('date') ?? '').trim()
+                    const time = String(fd.get('time') ?? '').trim()
+                    const name = String(fd.get('name') ?? '').trim()
+                    const phone = String(fd.get('phone') ?? '').trim()
+                    const hotel = String(fd.get('hotel') ?? '').trim()
+                    const notes = String(fd.get('notes') ?? '').trim()
+                    const msg = [
+                      'Hello Waridi Wellness Spa! I’d like to book online:',
+                      '',
+                      `Treatment: ${service}`,
+                      `Preferred date: ${date}`,
+                      `Preferred time: ${time}`,
+                      `Name: ${name}`,
+                      `Phone / WhatsApp: ${phone}`,
+                      `Hotel / location: ${hotel}`,
+                      notes ? `Notes: ${notes}` : '',
+                      '',
+                      'I’d also like to claim the 20% early bird offer and free Nungwi transport. 🌸',
+                    ].filter(Boolean).join('\n')
+                    const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`
+                    const bookingWindow = window.open(url, '_blank', 'noopener,noreferrer')
+                    if (!bookingWindow) window.location.assign(url)
                   }}
                 >
                   <div className={styles.formField}>
-                    <label htmlFor="client-name">Full Name</label>
+                    <label htmlFor="booking-service">Treatment</label>
+                    <select id="booking-service" name="service" required defaultValue="">
+                      <option value="" disabled>Select a treatment</option>
+                      {serviceCategories
+                        .filter((category) => category !== 'All')
+                        .map((category) => (
+                          <optgroup key={category} label={category}>
+                            {services
+                              .filter((service) => service.category === category)
+                              .map((service) => (
+                                <option key={service.id} value={service.name}>
+                                  {service.name}
+                                </option>
+                              ))}
+                          </optgroup>
+                        ))}
+                    </select>
+                  </div>
+
+                  <div className={styles.bookingFormRow}>
+                    <div className={styles.formField}>
+                      <label htmlFor="booking-date">Preferred date</label>
+                      <input
+                        id="booking-date"
+                        name="date"
+                        type="date"
+                        min={BOOKING_MIN_DATE}
+                        required
+                      />
+                    </div>
+                    <div className={styles.formField}>
+                      <label htmlFor="booking-time">Preferred time</label>
+                      <input
+                        id="booking-time"
+                        name="time"
+                        type="time"
+                        min="09:00"
+                        max="19:00"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className={styles.formField}>
+                    <label htmlFor="client-name">Full name</label>
                     <input
                       id="client-name"
                       name="name"
@@ -473,7 +549,19 @@ export default function HomePage() {
                   </div>
 
                   <div className={styles.formField}>
-                    <label htmlFor="client-hotel">Hotel or Villa in Nungwi</label>
+                    <label htmlFor="booking-phone">Phone / WhatsApp</label>
+                    <input
+                      id="booking-phone"
+                      name="phone"
+                      type="tel"
+                      placeholder="+255 776 583 434"
+                      required
+                      autoComplete="tel"
+                    />
+                  </div>
+
+                  <div className={styles.formField}>
+                    <label htmlFor="client-hotel">Hotel or villa in Nungwi</label>
                     <input
                       id="client-hotel"
                       name="hotel"
@@ -484,18 +572,37 @@ export default function HomePage() {
                     />
                   </div>
 
+                  <div className={styles.formField}>
+                    <label htmlFor="booking-notes">
+                      Anything we should know? <span className={styles.optional}>(optional)</span>
+                    </label>
+                    <textarea
+                      id="booking-notes"
+                      name="notes"
+                      rows={2}
+                      placeholder="Preferences, allergies, or pickup details"
+                    />
+                  </div>
+
                   <button
                     id="prebook-submit-btn"
                     type="submit"
                     className={styles.whatsappPremiumBtn}
                   >
                     <WhatsAppIcon size={20} color="#fff" />
-                    Reserve via WhatsApp &amp; Claim 20% Off
+                    Book Online &amp; Claim 20% Off
                   </button>
                 </form>
 
                 <p className={styles.secureNote}>
-                  🔒 Instant direct confirmation with our front desk team.
+                  🔒 No payment now · Open daily 09:00–19:00 ·{' '}
+                  <a href={PHONE_LINK} className={styles.inlinePhone}>
+                    Call {PHONE_DISPLAY}
+                  </a>
+                </p>
+                <p className={styles.bookingPrivacyNote}>
+                  By requesting a booking you agree to our{' '}
+                  <Link href="/privacy">Privacy Policy</Link>.
                 </p>
               </div>
 
@@ -625,6 +732,14 @@ export default function HomePage() {
                 >
                   <WhatsAppIcon size={15} color="currentColor" /> Ask for Pickup
                 </a>
+                <a
+                  id="location-call-btn"
+                  href={PHONE_LINK}
+                  className="btn-outline"
+                >
+                  <span className="material-icons" aria-hidden="true" style={{ fontSize: '16px' }}>phone</span>
+                  Call {PHONE_DISPLAY}
+                </a>
               </div>
             </div>
 
@@ -661,9 +776,13 @@ export default function HomePage() {
             Waridi Wellness Spa — Game Fish Lounge, Nungwi, Zanzibar
           </p>
           <div className={styles.footerLinks}>
+            <a href={PHONE_LINK} id="footer-phone">{PHONE_DISPLAY}</a>
+            <span>·</span>
             <a href="https://instagram.com/waridiwellness.spa" target="_blank" rel="noopener noreferrer" id="footer-instagram">Instagram</a>
             <span>·</span>
             <a href="https://tiktok.com/@waridiwellness" target="_blank" rel="noopener noreferrer" id="footer-tiktok">TikTok</a>
+            <span>·</span>
+            <Link href="/privacy" id="footer-privacy">Privacy Policy</Link>
           </div>
           <p className={styles.footerMicro}>© 2026 Waridi Wellness Spa. All rights reserved.</p>
         </div>
