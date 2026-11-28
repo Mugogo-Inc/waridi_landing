@@ -90,54 +90,30 @@
 /* ─── Hero — full-viewport dark (Mnarani-style) ──────────────────────────── */
 .hero {
   position: relative;
+  height: 100svh;
   min-height: 100svh;
+  min-height: 640px;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding-top: 64px; /* header height */
 }
 
-/* Layer 1 — rich dark gradient base (espresso → near-black) */
-.heroBg {
+.heroScrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.82) 0%,
-    rgba(0, 0, 0, 0.40) 45%,
-    rgba(28, 16, 10, 0.92) 100%
-  );
   z-index: 1;
-}
-
-/* Layer 2 — multiply blend for depth */
-.heroBlend {
-  position: absolute;
-  inset: 0;
-  background: rgba(28, 16, 10, 0.22);
-  mix-blend-mode: multiply;
-  z-index: 2;
-}
-
-/* Layer 3 — logo fills the whole hero section */
-.heroWatermark {
-  position: absolute;
-  inset: 0;
-  background-image: url('/logo-peach.jpeg');
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center;
-  opacity: 0.28;
   pointer-events: none;
-  z-index: 0;
+  background:
+    linear-gradient(90deg, rgba(8,22,28,.78), rgba(8,22,28,.45) 38%, rgba(8,22,28,0) 62%),
+    linear-gradient(0deg, rgba(0,0,0,.25), transparent 30%);
 }
 
 /* Content wrapper */
 .heroInner {
   position: relative;
-  z-index: 10;
+  z-index: 2;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -180,7 +156,7 @@
   color: #fff;
   line-height: 1.1;
   margin: 0;
-  drop-shadow: 0 4px 24px rgba(0,0,0,0.6);
+  text-shadow: 0 4px 24px rgba(0,0,0,0.6);
 }
 
 /* Gold gradient brand name span */
@@ -276,6 +252,19 @@
   0%, 100% { transform: translateX(-50%) translateY(0); }
   50%       { transform: translateX(-50%) translateY(6px); }
 }
+@keyframes heroFadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.heroStagger1,
+.heroStagger2,
+.heroStagger3,
+.heroStagger4 {
+  animation: heroFadeUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.heroStagger2 { animation-delay: 0.12s; }
+.heroStagger3 { animation-delay: 0.24s; }
+.heroStagger4 { animation-delay: 0.36s; }
 
 
 /* ─── Section header ─────────────────────────────────────────────────────── */
@@ -412,6 +401,388 @@
 .treatmentCta:hover {
   color: var(--gold-hover);
   gap: 8px;
+}
+
+.menuEyebrow {
+  display: inline-block;
+  color: var(--gold);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.menuToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0 0 28px;
+}
+.categoryFilters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.categoryButton {
+  border: 1px solid #E5D8CD;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.65);
+  color: var(--text-mid);
+  padding: 9px 15px;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.categoryButton:hover,
+.categoryButtonActive {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #fff;
+}
+.cartSummaryButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+  border: 1px solid var(--gold-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--text-dark);
+  padding: 10px 16px;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.cartSummaryButton:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.cartSummaryButton .material-icons {
+  color: var(--gold);
+  font-size: 19px;
+}
+.cartSummaryButton strong { color: var(--gold-hover); }
+.menuCard {
+  min-width: 0;
+  padding: 28px 26px 24px;
+}
+.menuCard .treatmentTag {
+  font-size: 0.68rem;
+  margin: 0 0 2px;
+}
+.menuCard .treatmentDesc { min-height: 76px; }
+.optionSelectLabel {
+  color: var(--text-muted);
+  font-size: 0.71rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 2px 0 -3px;
+}
+.optionSelect {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 34px 9px 12px;
+  border: 1px solid #E5D8CD;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--text-dark);
+  font: inherit;
+  font-size: 0.82rem;
+}
+.optionSelect:focus-visible,
+.categoryButton:focus-visible,
+.cartSummaryButton:focus-visible,
+.addToBookingButton:focus-visible,
+.floatingBookingButton:focus-visible {
+  outline: 3px solid rgba(197, 155, 39, 0.38);
+  outline-offset: 2px;
+}
+.addToBookingButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  border: 1px solid var(--gold-border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-dark);
+  padding: 11px 14px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.addToBookingButton strong {
+  color: var(--gold-hover);
+  white-space: nowrap;
+}
+.addToBookingButton:hover {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #fff;
+}
+.addToBookingButton:hover strong { color: #fff; }
+.menuPriceNote {
+  margin: 20px 0 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+/* ─── Booking dialog ────────────────────────────────────────────────────── */
+.bookingDialog {
+  width: min(940px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(90vh, 880px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid rgba(255,255,255,0.8);
+  border-radius: 18px;
+  background: var(--bg-cream);
+  color: var(--text-dark);
+  box-shadow: 0 28px 90px rgba(20, 12, 8, 0.32);
+}
+.bookingDialog::backdrop {
+  background: rgba(24, 16, 12, 0.62);
+  backdrop-filter: blur(5px);
+}
+.bookingDialogContent { padding: 34px; }
+.bookingDialogHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.bookingDialogHeader h2 {
+  margin: 0 0 5px;
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+}
+.bookingDialogHeader p {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+.closeDialogButton {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid var(--border-soft);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--text-mid);
+  cursor: pointer;
+}
+.closeDialogButton:hover { background: var(--peach-tint); }
+.bookingLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 30px;
+  padding-top: 24px;
+}
+.cartItems {
+  align-self: start;
+  padding-right: 24px;
+  border-right: 1px solid var(--border-soft);
+}
+.cartItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.cartItemInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cartItemInfo strong { font-size: 0.88rem; }
+.cartItemInfo span {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+.cartItemInfo span:last-child {
+  color: var(--gold-hover);
+  font-weight: 600;
+}
+.quantityControls {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+}
+.quantityControls button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border-soft);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--text-dark);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.quantityControls button:hover {
+  border-color: var(--gold);
+  color: var(--gold-hover);
+}
+.quantityControls span {
+  min-width: 16px;
+  text-align: center;
+  font-size: 0.85rem;
+}
+.cartTotalRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 18px;
+  font-size: 0.9rem;
+}
+.cartTotalRow strong { color: var(--gold-hover); }
+.priceConfirmationNote {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+.bookingForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.bookingField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bookingField > span {
+  color: var(--text-muted);
+  font-size: 0.71rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.bookingField input,
+.bookingField textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #E5D8CD;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--text-dark);
+  font: inherit;
+  font-size: 0.86rem;
+}
+.bookingField textarea {
+  resize: vertical;
+  min-height: 72px;
+}
+.bookingField input:focus,
+.bookingField textarea:focus {
+  outline: 3px solid rgba(197, 155, 39, 0.18);
+  border-color: var(--gold);
+}
+.bookingDateTime {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.sendBookingButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 3px;
+  padding: 13px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #20ba5a;
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.sendBookingButton:hover {
+  background: #159447;
+  transform: translateY(-1px);
+}
+.bookingDisclaimer {
+  color: var(--text-muted);
+  font-size: 0.73rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.emptyCart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 42px 12px 12px;
+  text-align: center;
+}
+.emptyCart > .material-icons {
+  color: var(--gold);
+  font-size: 2rem;
+}
+.emptyCart h3 { margin: 12px 0 5px; }
+.emptyCart p {
+  max-width: 380px;
+  margin-bottom: 20px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+.emptyCart .addToBookingButton { max-width: 220px; justify-content: center; }
+.floatingBookingButton {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 999;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #20ba5a;
+  color: #fff;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: 0 8px 26px rgba(20, 104, 55, 0.32);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.floatingBookingButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(20, 104, 55, 0.4);
+}
+.floatingCartCount {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: #fff;
+  color: #168d44;
+  font-size: 0.72rem;
 }
 
 /* ─── iOS Glassmorphism Coming Soon & Early Bird ─────────────────────────── */
@@ -799,16 +1170,6 @@
   transition: color 0.2s;
 }
 .footerLinks a:hover { color: #D4A94E; }
-.footerMnarani {
-  font-size: 0.78rem;
-  color: rgba(255,255,255,0.28);
-  padding-top: 14px;
-  border-top: 1px solid rgba(255,255,255,0.06);
-  width: 100%;
-  max-width: 520px;
-  line-height: 1.6;
-}
-.footerMnarani a { color: var(--gold); }
 .footerMicro {
   color: rgba(255,255,255,0.18);
   font-size: 0.72rem;
@@ -822,25 +1183,60 @@
   .locationInner { gap: 40px; }
 }
 
+@media (max-width: 760px) {
+  .heroScrim {
+    background: linear-gradient(180deg, rgba(8,22,28,.82), rgba(8,22,28,.35) 40%, transparent 62%);
+  }
+}
+
 @media (max-width: 767px) {
   /* Header */
   .navLinks { display: none; }
   .navCta { display: none; }
   .logoText { font-size: 0.90rem; }
 
-  /* Hero — stack centred on mobile */
-  .heroInner { flex-direction: column; padding: 40px 0 40px; }
-  .heroText { text-align: center; align-items: center; }
-  .heroSub { text-align: center; }
-  .heroActions { justify-content: center; }
+  /* Hero — copy at the top, scene in the lower half */
+  .heroInner {
+    width: 100%;
+    height: 100%;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding-top: 32px;
+    padding-bottom: 56px;
+  }
+  .heroText { max-width: 620px; gap: 14px; text-align: left; align-items: flex-start; }
+  .heroSub { display: none; }
+  .heroActions { justify-content: flex-start; }
   .heroBtnPrimary,
   .heroBtnGlass { padding: 14px 28px; font-size: 0.76rem; }
-  .heroWatermark { background-size: 80vmin auto; }
   .heroH1 { font-size: clamp(2.2rem, 9vw, 3.4rem); }
 
   /* Grids */
   .featureGrid,
   .treatmentGrid { grid-template-columns: 1fr; }
+  .menuToolbar { align-items: stretch; flex-direction: column; }
+  .categoryFilters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 2px 0 8px;
+  }
+  .categoryButton { flex-shrink: 0; }
+  .cartSummaryButton { align-self: flex-start; }
+  .menuCard .treatmentDesc { min-height: 0; }
+  .bookingDialog { width: calc(100vw - 20px); max-height: 92vh; }
+  .bookingDialogContent { padding: 22px 18px; }
+  .bookingLayout { grid-template-columns: 1fr; gap: 22px; }
+  .cartItems {
+    padding: 0 0 20px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .floatingBookingButton {
+    right: 14px;
+    bottom: 14px;
+    min-height: 50px;
+    padding: 0 17px;
+  }
 
   /* Offer */
   .offerCard { padding: 36px 20px; }
@@ -852,5 +1248,14 @@
 
   /* Footer */
   .footerLinks { flex-wrap: wrap; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroStagger1,
+  .heroStagger2,
+  .heroStagger3,
+  .heroStagger4 {
+    animation: none;
+  }
 }
 

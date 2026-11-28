@@ -1,8 +1,10 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import styles from './page.module.css'
+import HeroScene from '@/components/hero/HeroScene'
 import WhatsAppIcon from './components/WhatsAppIcon'
 
 const WA_NUMBER = '255776583434'
@@ -10,7 +12,208 @@ const WA_MSG_DEFAULT = encodeURIComponent(
   'Hello! I want to pre-book for Waridi Wellness Spa in December and claim my 20% off + Free Transport.'
 )
 const WA_LINK = `https://wa.me/${WA_NUMBER}?text=${WA_MSG_DEFAULT}`
-const MAPS_LINK = 'https://maps.google.com/?q=Game+Fish+Lounge+Nungwi+Zanzibar'
+const MAPS_LINK =
+  'https://www.google.com/maps/place/Waridi+Wellness+Spa/@-5.7280604,39.3099939,17z/data=!3m1!4b1!4m6!3m5!1s0x4ef7a1f8fb530f47:0x19b9156216f10d!8m2!3d-5.7280604!4d39.3099939!16s%2Fg%2F11z_67f6k5?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D'
+
+type ServiceOption = {
+  id: string
+  label: string
+  price: number | null
+}
+
+type SpaService = {
+  id: string
+  name: string
+  category: string
+  description: string
+  options: ServiceOption[]
+}
+
+type CartItem = {
+  key: string
+  serviceId: string
+  optionId: string
+  quantity: number
+}
+
+const services: SpaService[] = [
+  {
+    id: 'deep-tissue',
+    name: "Waridi's Deep Tissue",
+    category: 'Massages',
+    description:
+      'Focused, firm pressure reaches deeper muscle layers and connective tissue to ease knots and support mobility.',
+    options: [
+      { id: '60', label: '1 hour', price: 35 },
+      { id: '90', label: '90 minutes', price: 45 },
+    ],
+  },
+  {
+    id: 'tulia',
+    name: 'Tulia (Relaxing)',
+    category: 'Massages',
+    description:
+      'A gentle full-body massage with long, flowing strokes and light-to-moderate pressure for a calmer, more restful feel.',
+    options: [
+      { id: '60', label: '1 hour', price: 25 },
+      { id: '90', label: '90 minutes', price: 45 },
+    ],
+  },
+  {
+    id: 'aromatherapy',
+    name: 'Aromatherapy',
+    category: 'Massages',
+    description:
+      'A relaxing massage with essential oils, incense, and candlelight for a soothing sensory experience.',
+    options: [
+      { id: '60', label: '1 hour', price: 30 },
+      { id: '90', label: '90 minutes', price: 50 },
+    ],
+  },
+  {
+    id: 'warm-herbal-oil',
+    name: 'Warm Herbal Oil',
+    category: 'Massages',
+    description:
+      'A traditional soothing massage using warmed herbal oils, spices, and rhythmic strokes.',
+    options: [
+      { id: '60', label: '1 hour', price: 30 },
+      { id: '90', label: '90 minutes', price: 50 },
+    ],
+  },
+  {
+    id: 'hot-stone',
+    name: 'Hot Stone',
+    category: 'Massages',
+    description:
+      'A restorative treatment using heated volcanic stones to ease tension and encourage deep relaxation.',
+    options: [
+      { id: '75', label: '75 minutes', price: 40 },
+      { id: '90', label: '90 minutes', price: 55 },
+    ],
+  },
+  {
+    id: 'back-neck-shoulders',
+    name: 'Back, Neck & Shoulders',
+    category: 'Massages',
+    description:
+      'A focused upper-body massage for the areas where everyday tension tends to build.',
+    options: [{ id: '30', label: '30 minutes', price: 15 }],
+  },
+  {
+    id: 'foot-leg',
+    name: 'Foot & Leg Massage',
+    category: 'Massages',
+    description:
+      'A restorative foot and leg treatment with friction, skin rolling, and pressure-point techniques.',
+    options: [
+      { id: '40', label: '40 minutes', price: 20 },
+      { id: '90', label: '1 hour 30 minutes', price: null },
+    ],
+  },
+  {
+    id: 'tabasamu',
+    name: 'Tabasamu',
+    category: 'Massages',
+    description:
+      'A side-by-side relaxing massage experience to share with someone special.',
+    options: [{ id: '60', label: '1 hour', price: 50 }],
+  },
+  {
+    id: 'waridi-specialty',
+    name: 'Waridi Specialty',
+    category: 'Packages',
+    description:
+      'A royal spa ritual with a full-body scrub, a relaxing massage, and a deep-cleansing facial.',
+    options: [{ id: '150', label: '2 hours 30 minutes', price: 75 }],
+  },
+  {
+    id: 'run-away-with-you',
+    name: 'Run Away With You',
+    category: 'Packages',
+    description:
+      'A relaxing massage and facial to enjoy together with a partner, friend, or family member.',
+    options: [
+      { id: '1-person', label: '1 person · 2 hours', price: 50 },
+      { id: '2-people', label: '2 people · 2 hours', price: 100 },
+    ],
+  },
+  {
+    id: 'after-safari',
+    name: 'After Safari',
+    category: 'Packages',
+    description:
+      'A coconut body scrub followed by a relaxing massage with rose-infused coconut oil.',
+    options: [{ id: '120', label: '2 hours', price: 50 }],
+  },
+  {
+    id: 'pambo',
+    name: 'Pambo',
+    category: 'Packages',
+    description:
+      'A full-body massage paired with your choice of a manicure or pedicure.',
+    options: [{ id: '110', label: '1 hour 50 minutes', price: 50 }],
+  },
+  {
+    id: 'face-treatment',
+    name: 'Face Treatment',
+    category: 'Facials & grooming',
+    description:
+      'A rejuvenating facial with organic skincare, plus your choice of a foot or head massage.',
+    options: [{ id: '50', label: '50 minutes', price: 30 }],
+  },
+  {
+    id: 'hand-foot-grooming',
+    name: 'Hands & Feet Grooming',
+    category: 'Facials & grooming',
+    description:
+      'Nourishing grooming treatments with natural oils to leave hands or feet feeling soft and cared for.',
+    options: [
+      { id: 'pedicure', label: 'Pedicure', price: 25 },
+      { id: 'pedicure-gel', label: 'Pedicure with gel', price: 30 },
+      { id: 'manicure', label: 'Manicure', price: 20 },
+      { id: 'manicure-gel', label: 'Manicure with gel', price: 25 },
+      { id: 'acrylic', label: 'Acrylic / stick-ons', price: 35 },
+    ],
+  },
+  {
+    id: 'waxing',
+    name: 'Waxing',
+    category: 'Waxing',
+    description: 'Choose the waxing treatment that suits you.',
+    options: [
+      { id: 'bikini', label: 'Bikini line', price: 30 },
+      { id: 'full-leg', label: 'Full leg', price: 35 },
+      { id: 'half-leg', label: 'Half leg', price: 20 },
+      { id: 'full-arm', label: 'Full arm', price: 30 },
+      { id: 'half-arm', label: 'Half arm', price: 20 },
+      { id: 'underarm', label: 'Underarm', price: 15 },
+    ],
+  },
+  {
+    id: 'hair-braiding',
+    name: 'Hair Braiding',
+    category: 'Finishing touches',
+    description: 'Braiding styles are tailored to your preference; final price depends on the style.',
+    options: [{ id: 'starting-price', label: 'Starting price', price: 30 }],
+  },
+  {
+    id: 'henna',
+    name: 'Henna',
+    category: 'Finishing touches',
+    description: 'Add a little island-inspired detail with a henna design.',
+    options: [{ id: 'standard', label: 'Henna', price: 10 }],
+  },
+]
+
+const serviceCategories = [
+  'All',
+  'Massages',
+  'Packages',
+  'Facials & grooming',
+  'Waxing',
+  'Finishing touches',
+]
 
 const features = [
   {
@@ -30,28 +233,13 @@ const features = [
   },
 ]
 
-const treatments = [
-  {
-    icon: '🪷',
-    title: 'Warm Herbal Oil Massage',
-    tag: 'Signature Ritual',
-    desc: 'Melt away travel tension using local organic herb-infused oils, gently worked into muscles by expert hands.',
-  },
-  {
-    icon: '🌿',
-    title: 'Deep Relaxation Body Wraps',
-    tag: 'Skin Care',
-    desc: 'Nourish and refresh your skin after a sunny day on the island coast with our tropical botanical wraps.',
-  },
-  {
-    icon: '✨',
-    title: 'Manicures & Pedicures',
-    tag: 'Full Body Care',
-    desc: 'Complete grooming and beauty treatments delivered with attentive, professional care in a serene setting.',
-  },
-]
-
 export default function HomePage() {
+  const [activeCategory, setActiveCategory] = useState('All')
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({})
+  const [cart, setCart] = useState<CartItem[]>([])
+  const [isBookingOpen, setIsBookingOpen] = useState(false)
+  const bookingDialogRef = useRef<HTMLDialogElement>(null)
+
   useEffect(() => {
     const supportsNative =
       typeof CSS !== 'undefined' &&
@@ -73,12 +261,55 @@ export default function HomePage() {
     return () => obs.disconnect()
   }, [])
 
+  useEffect(() => {
+    const dialog = bookingDialogRef.current
+    if (!dialog || !isBookingOpen) return
+
+    dialog.showModal()
+    return () => dialog.close()
+  }, [isBookingOpen])
+
+  const addToCart = (service: SpaService, option: ServiceOption) => {
+    const key = `${service.id}:${option.id}`
+    setCart((items) => {
+      const existing = items.find((item) => item.key === key)
+      if (existing) {
+        return items.map((item) =>
+          item.key === key ? { ...item, quantity: item.quantity + 1 } : item
+        )
+      }
+      return [...items, { key, serviceId: service.id, optionId: option.id, quantity: 1 }]
+    })
+  }
+
+  const updateCartQuantity = (key: string, change: number) => {
+    setCart((items) =>
+      items
+        .map((item) =>
+          item.key === key ? { ...item, quantity: item.quantity + change } : item
+        )
+        .filter((item) => item.quantity > 0)
+    )
+  }
+
+  const cartItemCount = cart.reduce((total, item) => total + item.quantity, 0)
+  const cartTotal = cart.reduce((total, item) => {
+    const service = services.find((entry) => entry.id === item.serviceId)
+    const option = service?.options.find((entry) => entry.id === item.optionId)
+    return total + (option?.price ?? 0) * item.quantity
+  }, 0)
+  const hasUnpricedItems = cart.some((item) => {
+    const service = services.find((entry) => entry.id === item.serviceId)
+    const option = service?.options.find((entry) => entry.id === item.optionId)
+    return option?.price == null
+  })
+
   return (
     <>
       {/* ── Header ─────────────────────────────────────────────────────── */}
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <a href="/" className={styles.logoText} id="logo-link">Waridi Wellness Spa</a>
+          <Link href="/" className={styles.logoText} id="logo-link">Waridi Wellness Spa</Link>
 
           <nav aria-label="Main navigation">
             <ul className={styles.navLinks}>
@@ -88,57 +319,49 @@ export default function HomePage() {
             </ul>
           </nav>
 
-          <a
+          <button
             id="header-wa-btn"
-            href={WA_LINK}
-            target="_blank"
-            rel="noopener noreferrer"
+            type="button"
+            onClick={() => setIsBookingOpen(true)}
             className={styles.navCta}
           >
-            <WhatsAppIcon size={14} color="currentColor" /> Book Treatment
-          </a>
+            <WhatsAppIcon size={14} color="currentColor" /> Build a Booking
+          </button>
         </div>
       </header>
 
       <main>
         {/* ── Hero — Mnarani-style dark full-viewport ──────────────────────── */}
         <section id="hero" className={styles.hero} aria-label="Hero">
-
-          {/* Layer 1 — dark gradient base */}
-          <div className={styles.heroBg} />
-
-          {/* Layer 2 — multiply blend */}
-          <div className={styles.heroBlend} />
-
-          {/* Layer 3 — logo watermark */}
-          <div className={styles.heroWatermark} aria-hidden="true" />
+          <HeroScene showControls={false} />
+          <div className={styles.heroScrim} aria-hidden="true" />
 
           {/* Content */}
           <div className={`container ${styles.heroInner}`}>
             <div className={styles.heroText}>
 
               {/* Badge */}
-              <div className={styles.heroBadgeWrap}>
+              <div className={`${styles.heroBadgeWrap} ${styles.heroStagger1}`}>
                 <span className={styles.heroBadge}>
                   Opening December 2026 &nbsp;·&nbsp; At Game Fish Lounge, Nungwi
                 </span>
               </div>
 
               {/* H1 */}
-              <h1 className={styles.heroH1}>
+              <h1 className={`${styles.heroH1} ${styles.heroStagger2}`}>
                 Your Sanctuary of<br />
                 <span className={styles.heroGoldLine}>Wellness &amp; Oceanfront Serenity</span>
               </h1>
 
               {/* Subtitle */}
-              <p className={styles.heroSub}>
+              <p className={`${styles.heroSub} ${styles.heroStagger3}`}>
                 Escape to Nungwi&apos;s newest luxury haven. Indulge in soothing warm
                 herbal oil massages right by the crashing ocean waves, with{' '}
                 <strong style={{color:'#fff', fontWeight:500}}>complimentary pickup anywhere in Nungwi</strong>.
               </p>
 
               {/* CTAs */}
-              <div className={styles.heroActions}>
+              <div className={`${styles.heroActions} ${styles.heroStagger4}`}>
                 <a id="hero-cta-btn" href="#prebook" className={styles.heroBtnPrimary}>
                   Claim 20% Off + Free Transport
                   <i className="material-icons" style={{fontSize:'18px'}}>arrow_forward</i>
@@ -148,12 +371,6 @@ export default function HomePage() {
                 </a>
               </div>
             </div>
-          </div>
-
-          {/* Scroll indicator */}
-          <div className={styles.scrollDown} aria-hidden="true">
-            <span className={styles.scrollLabel}>Scroll Down</span>
-            <i className="material-icons" style={{fontSize:'16px'}}>south</i>
           </div>
         </section>
 
@@ -286,7 +503,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ── Treatments — text cards, no photos ────────────────────────── */}
+        {/* ── Interactive treatment menu ────────────────────────────────── */}
         <section
           id="treatments"
           className={`section ${styles.treatments}`}
@@ -294,36 +511,88 @@ export default function HomePage() {
         >
           <div className="container">
             <div className={`${styles.sectionHeader} reveal`}>
-              <h2 id="treatments-heading">Signature Treatments</h2>
+              <span className={styles.menuEyebrow}>The Waridi menu</span>
+              <h2 id="treatments-heading">Find your moment of calm</h2>
               <div className="divider" />
               <p className={styles.sectionSub}>
-                Crafted for ultimate relaxation during your Zanzibar holiday.
+                Browse our massages, spa packages, and beauty treatments. Choose an option to add it to your booking.
               </p>
             </div>
 
-            <div className={styles.treatmentGrid}>
-              {treatments.map((t, i) => (
-                <div
-                  key={i}
-                  className={`${styles.treatmentCard} reveal`}
-                  style={{ transitionDelay: `${i * 100}ms` }}
-                >
-                  <span className={styles.treatmentIcon}>{t.icon}</span>
-                  <span className={styles.treatmentTag}>{t.tag}</span>
-                  <h3 className={styles.treatmentTitle}>{t.title}</h3>
-                  <p className={styles.treatmentDesc}>{t.desc}</p>
-                  <a
-                    href={WA_LINK}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.treatmentCta}
-                    id={`treatment-book-${i}`}
+            <div className={styles.menuToolbar}>
+              <div className={styles.categoryFilters} role="group" aria-label="Filter treatments">
+                {serviceCategories.map((category) => (
+                  <button
+                    key={category}
+                    type="button"
+                    className={`${styles.categoryButton} ${activeCategory === category ? styles.categoryButtonActive : ''}`}
+                    aria-pressed={activeCategory === category}
+                    onClick={() => setActiveCategory(category)}
                   >
-                    Book this treatment →
-                  </a>
-                </div>
-              ))}
+                    {category}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className={styles.cartSummaryButton}
+                onClick={() => setIsBookingOpen(true)}
+                aria-label={`Open booking cart with ${cartItemCount} ${cartItemCount === 1 ? 'item' : 'items'}`}
+              >
+                <span className="material-icons" aria-hidden="true">shopping_bag</span>
+                <span>{cartItemCount === 0 ? 'Your booking' : `${cartItemCount} ${cartItemCount === 1 ? 'item' : 'items'}`}</span>
+                <strong>${cartTotal}</strong>
+              </button>
             </div>
+
+            <div className={styles.treatmentGrid}>
+              {services
+                .filter((service) => activeCategory === 'All' || service.category === activeCategory)
+                .map((service) => {
+                  const selectedOptionId = selectedOptions[service.id] ?? service.options[0].id
+                  const selectedOption =
+                    service.options.find((option) => option.id === selectedOptionId) ?? service.options[0]
+                  return (
+                <div
+                  key={service.id}
+                  className={`${styles.treatmentCard} ${styles.menuCard} reveal`}
+                >
+                  <span className={styles.treatmentTag}>{service.category}</span>
+                  <h3 className={styles.treatmentTitle}>{service.name}</h3>
+                  <p className={styles.treatmentDesc}>{service.description}</p>
+                  <label className={styles.optionSelectLabel} htmlFor={`option-${service.id}`}>
+                    Choose an option
+                  </label>
+                  <select
+                    id={`option-${service.id}`}
+                    className={styles.optionSelect}
+                    value={selectedOption.id}
+                    onChange={(event) =>
+                      setSelectedOptions((options) => ({
+                        ...options,
+                        [service.id]: event.target.value,
+                      }))
+                    }
+                  >
+                    {service.options.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.label} · {option.price == null ? 'Price on request' : `$${option.price} USD`}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    className={styles.addToBookingButton}
+                    onClick={() => addToCart(service, selectedOption)}
+                  >
+                    <span>Add to booking</span>
+                    <strong>{selectedOption.price == null ? 'Confirm price' : `$${selectedOption.price}`}</strong>
+                  </button>
+                </div>
+                  )
+                })}
+            </div>
+            <p className={styles.menuPriceNote}>All prices are in USD. Hair braiding starts at $30; final pricing depends on style.</p>
           </div>
         </section>
 
@@ -396,28 +665,168 @@ export default function HomePage() {
             <span>·</span>
             <a href="https://tiktok.com/@waridiwellness" target="_blank" rel="noopener noreferrer" id="footer-tiktok">TikTok</a>
           </div>
-          <p className={styles.footerMnarani}>
-            Part of Nungwi&apos;s premier wellness community. Looking for our original sanctuary?{' '}
-            Visit{' '}
-            <a href="http://www.mnaranicinnamonspa.com/" target="_blank" rel="noopener noreferrer" id="footer-mnarani">
-              Mnarani Cinnamon Spa
-            </a>.
-          </p>
           <p className={styles.footerMicro}>© 2026 Waridi Wellness Spa. All rights reserved.</p>
         </div>
       </footer>
 
-      {/* ── Sticky WhatsApp bar (mobile) ──────────────────────────────────── */}
-      <a
+      <button
         id="sticky-wa-btn"
-        href={WA_LINK}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="wa-sticky"
-        aria-label="Chat on WhatsApp and claim 20% off"
+        type="button"
+        className={styles.floatingBookingButton}
+        onClick={() => setIsBookingOpen(true)}
+        aria-label={`Open WhatsApp booking cart with ${cartItemCount} ${cartItemCount === 1 ? 'item' : 'items'}`}
       >
-        <WhatsAppIcon size={20} color="#fff" /> Chat on WhatsApp · Claim 20% Off + Free Pickup
-      </a>
+        <WhatsAppIcon size={21} color="#fff" />
+        <span>Book on WhatsApp</span>
+        {cartItemCount > 0 && <span className={styles.floatingCartCount}>{cartItemCount}</span>}
+      </button>
+
+      {isBookingOpen && (
+        <dialog
+          ref={bookingDialogRef}
+          className={styles.bookingDialog}
+          aria-labelledby="booking-dialog-title"
+          onCancel={() => setIsBookingOpen(false)}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setIsBookingOpen(false)
+          }}
+        >
+          <div className={styles.bookingDialogContent}>
+            <div className={styles.bookingDialogHeader}>
+              <div>
+                <span className={styles.menuEyebrow}>Your spa visit</span>
+                <h2 id="booking-dialog-title">Your booking</h2>
+                <p>Review your selections and send your request to us on WhatsApp.</p>
+              </div>
+              <button
+                type="button"
+                className={styles.closeDialogButton}
+                onClick={() => setIsBookingOpen(false)}
+                aria-label="Close booking dialog"
+              >
+                <span className="material-icons" aria-hidden="true">close</span>
+              </button>
+            </div>
+
+            {cart.length === 0 ? (
+              <div className={styles.emptyCart}>
+                <span className="material-icons" aria-hidden="true">spa</span>
+                <h3>Your booking is empty</h3>
+                <p>Choose a massage, package, or beauty treatment from the menu to get started.</p>
+                <button type="button" className={styles.addToBookingButton} onClick={() => setIsBookingOpen(false)}>
+                  Explore the menu
+                </button>
+              </div>
+            ) : (
+              <div className={styles.bookingLayout}>
+                <div className={styles.cartItems} aria-label="Selected treatments">
+                  {cart.map((item) => {
+                    const service = services.find((entry) => entry.id === item.serviceId)
+                    const option = service?.options.find((entry) => entry.id === item.optionId)
+                    if (!service || !option) return null
+                    return (
+                      <div className={styles.cartItem} key={item.key}>
+                        <div className={styles.cartItemInfo}>
+                          <strong>{service.name}</strong>
+                          <span>{option.label}</span>
+                          <span>{option.price == null ? 'Price on request' : `$${option.price * item.quantity} USD`}</span>
+                        </div>
+                        <div className={styles.quantityControls} aria-label={`${service.name} quantity`}>
+                          <button
+                            type="button"
+                            onClick={() => updateCartQuantity(item.key, -1)}
+                            aria-label={`Remove one ${service.name}`}
+                          >−</button>
+                          <span>{item.quantity}</span>
+                          <button
+                            type="button"
+                            onClick={() => updateCartQuantity(item.key, 1)}
+                            aria-label={`Add one ${service.name}`}
+                          >+</button>
+                        </div>
+                      </div>
+                    )
+                  })}
+                  <div className={styles.cartTotalRow}>
+                    <span>Estimated total</span>
+                    <strong>{hasUnpricedItems ? `From $${cartTotal} USD` : `$${cartTotal} USD`}</strong>
+                  </div>
+                  {hasUnpricedItems && (
+                    <p className={styles.priceConfirmationNote}>
+                      We’ll confirm the price of selected options on WhatsApp.
+                    </p>
+                  )}
+                </div>
+
+                <form
+                  className={styles.bookingForm}
+                  onSubmit={(event) => {
+                    event.preventDefault()
+                    const formData = new FormData(event.currentTarget)
+                    const name = String(formData.get('bookingName') ?? '').trim()
+                    const date = String(formData.get('bookingDate') ?? '').trim()
+                    const time = String(formData.get('bookingTime') ?? '').trim()
+                    const location = String(formData.get('bookingLocation') ?? '').trim()
+                    const notes = String(formData.get('bookingNotes') ?? '').trim()
+                    const itemLines = cart.flatMap((item) => {
+                      const service = services.find((entry) => entry.id === item.serviceId)
+                      const option = service?.options.find((entry) => entry.id === item.optionId)
+                      if (!service || !option) return []
+                      const priceText = option.price == null
+                        ? 'price to confirm'
+                        : `$${option.price * item.quantity} USD`
+                      return [`• ${service.name} — ${option.label} × ${item.quantity} (${priceText})`]
+                    })
+                    const message = [
+                      'Hello Waridi Wellness Spa! I’d like to request a booking:',
+                      '',
+                      ...itemLines,
+                      '',
+                      `Estimated total: ${hasUnpricedItems ? `from $${cartTotal} USD (please confirm final price)` : `$${cartTotal} USD`}`,
+                      `Name: ${name}`,
+                      date ? `Preferred date: ${date}` : '',
+                      time ? `Preferred time: ${time}` : '',
+                      location ? `Hotel / location: ${location}` : '',
+                      notes ? `Notes: ${notes}` : '',
+                    ].filter(Boolean).join('\n')
+                    const whatsappUrl = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`
+                    const whatsappWindow = window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
+                    if (!whatsappWindow) window.location.assign(whatsappUrl)
+                  }}
+                >
+                  <label className={styles.bookingField}>
+                    <span>Your name *</span>
+                    <input name="bookingName" autoComplete="name" required placeholder="Full name" />
+                  </label>
+                  <div className={styles.bookingDateTime}>
+                    <label className={styles.bookingField}>
+                      <span>Preferred date</span>
+                      <input name="bookingDate" type="date" />
+                    </label>
+                    <label className={styles.bookingField}>
+                      <span>Preferred time</span>
+                      <input name="bookingTime" type="time" />
+                    </label>
+                  </div>
+                  <label className={styles.bookingField}>
+                    <span>Hotel or location</span>
+                    <input name="bookingLocation" autoComplete="off" placeholder="Where are you staying?" />
+                  </label>
+                  <label className={styles.bookingField}>
+                    <span>Anything we should know?</span>
+                    <textarea name="bookingNotes" rows={2} placeholder="Optional notes or preferences" />
+                  </label>
+                  <button type="submit" className={styles.sendBookingButton}>
+                    <WhatsAppIcon size={20} color="#fff" />
+                    Send booking request
+                  </button>
+                  <p className={styles.bookingDisclaimer}>No payment is taken here. We’ll confirm availability with you on WhatsApp.</p>
+                </form>
+              </div>
+            )}
+          </div>
+        </dialog>
+      )}
     </>
   )
 }
