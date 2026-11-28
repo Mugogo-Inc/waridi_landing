@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
+import { HAS_FRESHA, FRESHA_VENUE_URL } from '@/lib/booking'
 import './globals.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://waridiwellnessspa.com'),
   title: 'Waridi Wellness Spa | Luxury Oceanfront Spa at Game Fish Lounge, Nungwi',
   description:
-    'Discover Waridi Wellness Spa at Game Fish Lounge in Nungwi, Zanzibar. Opening December 2026 with stunning beach views, warm herbal oil massages, and free Nungwi transport. Claim 20% early bird discount.',
+    'Waridi Wellness Spa opens Dec 2026 at Game Fish Lounge, Nungwi, Zanzibar. Beachfront herbal oil massages, free transport and 20% early bird off.',
   keywords:
     'Waridi Wellness Spa, Spa at Game Fish Lounge, Nungwi Spa, Massage Zanzibar, Warm Herbal Oil Massage, Free Transport Nungwi Spa, Zanzibar Wellness',
   openGraph: {
@@ -74,12 +75,13 @@ const jsonLd = {
       sameAs: [
         'https://www.instagram.com/waridiwellness.spa',
         'https://www.tiktok.com/@waridiwellness',
+        ...(HAS_FRESHA ? [FRESHA_VENUE_URL] : []),
       ],
       potentialAction: {
         '@type': 'ReserveAction',
         target: {
           '@type': 'EntryPoint',
-          urlTemplate: 'https://waridiwellnessspa.com/#prebook',
+          urlTemplate: HAS_FRESHA ? FRESHA_VENUE_URL : 'https://waridiwellnessspa.com/#prebook',
           inLanguage: 'en-US',
           actionPlatform: [
             'http://schema.org/DesktopWebPlatform',

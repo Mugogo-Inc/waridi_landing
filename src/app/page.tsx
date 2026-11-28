@@ -6,6 +6,8 @@ import Link from 'next/link'
 import styles from './page.module.css'
 import HeroScene from '@/components/hero/HeroScene'
 import WhatsAppIcon from './components/WhatsAppIcon'
+import FreshaBooking from './components/FreshaBooking'
+import { HAS_FRESHA } from '@/lib/booking'
 
 const WA_NUMBER = '255776583434'
 const WA_MSG_DEFAULT = encodeURIComponent(
@@ -457,9 +459,14 @@ export default function HomePage() {
                 <span className={styles.bookingCardEyebrow}>Online booking &amp; self-scheduling</span>
                 <h3 className={styles.bookingCardH3}>Book Your Visit Online</h3>
                 <p className={styles.cardSub}>
-                  Choose a treatment, date, and time. No payment required now — we&apos;ll confirm your appointment on WhatsApp.
+                  {HAS_FRESHA
+                    ? 'Pick a treatment, date and time — live availability and instant confirmation.'
+                    : 'Choose a treatment, date, and time. No payment required now — we’ll confirm your appointment on WhatsApp.'}
                 </p>
 
+                {HAS_FRESHA ? (
+                  <FreshaBooking whatsappHref={WA_LINK} />
+                ) : (
                 <form
                   id="prebook-form"
                   data-booking-widget="waridi-online-booking"
@@ -593,6 +600,7 @@ export default function HomePage() {
                     Book Online &amp; Claim 20% Off
                   </button>
                 </form>
+                )}
 
                 <p className={styles.secureNote}>
                   🔒 No payment now · Open daily 09:00–19:00 ·{' '}
