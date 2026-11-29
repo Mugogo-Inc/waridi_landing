@@ -491,6 +491,8 @@
 .categoryButton:focus-visible,
 .cartSummaryButton:focus-visible,
 .addToBookingButton:focus-visible,
+.addMoreButton:focus-visible,
+.removeCartItem:focus-visible,
 .floatingBookingButton:focus-visible {
   outline: 3px solid rgba(197, 155, 39, 0.38);
   outline-offset: 2px;
@@ -637,6 +639,30 @@
   text-align: center;
   font-size: 0.85rem;
 }
+.cartItemActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.removeCartItem {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.removeCartItem .material-icons { font-size: 17px; }
+.removeCartItem:hover {
+  color: #b3261e;
+  background: #fdecea;
+  border-color: #f3c9c4;
+}
 .cartTotalRow {
   display: flex;
   justify-content: space-between;
@@ -649,6 +675,28 @@
   margin-top: 8px;
   color: var(--text-muted);
   font-size: 0.76rem;
+}
+.addMoreButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 9px 15px;
+  border: 1px dashed var(--gold-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--gold-hover);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.addMoreButton .material-icons { font-size: 17px; }
+.addMoreButton:hover {
+  background: var(--gold-subtle);
+  border-color: var(--gold);
+  color: var(--gold-hover);
 }
 .bookingForm {
   display: flex;

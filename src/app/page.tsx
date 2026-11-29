@@ -297,6 +297,18 @@ export default function HomePage() {
     )
   }
 
+  const removeFromCart = (key: string) => {
+    setCart((items) => items.filter((item) => item.key !== key))
+  }
+
+  const goToMenu = () => {
+    bookingDialogRef.current?.close()
+    setIsBookingOpen(false)
+    requestAnimationFrame(() => {
+      document.getElementById('treatments')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
+  }
+
   const cartItemCount = cart.reduce((total, item) => total + item.quantity, 0)
   const cartTotal = cart.reduce((total, item) => {
     const service = services.find((entry) => entry.id === item.serviceId)
@@ -840,7 +852,7 @@ export default function HomePage() {
                 <span className="material-icons" aria-hidden="true">spa</span>
                 <h3>Your booking is empty</h3>
                 <p>Choose a massage, package, or beauty treatment from the menu to get started.</p>
-                <button type="button" className={styles.addToBookingButton} onClick={() => setIsBookingOpen(false)}>
+                <button type="button" className={styles.addToBookingButton} onClick={goToMenu}>
                   Explore the menu
                 </button>
               </div>
@@ -858,18 +870,28 @@ export default function HomePage() {
                           <span>{option.label}</span>
                           <span>{option.price == null ? 'Price on request' : `$${option.price * item.quantity} USD`}</span>
                         </div>
-                        <div className={styles.quantityControls} aria-label={`${service.name} quantity`}>
+                        <div className={styles.cartItemActions}>
+                          <div className={styles.quantityControls} aria-label={`${service.name} quantity`}>
+                            <button
+                              type="button"
+                              onClick={() => updateCartQuantity(item.key, -1)}
+                              aria-label={`Remove one ${service.name}`}
+                            >−</button>
+                            <span>{item.quantity}</span>
+                            <button
+                              type="button"
+                              onClick={() => updateCartQuantity(item.key, 1)}
+                              aria-label={`Add one ${service.name}`}
+                            >+</button>
+                          </div>
                           <button
                             type="button"
-                            onClick={() => updateCartQuantity(item.key, -1)}
-                            aria-label={`Remove one ${service.name}`}
-                          >−</button>
-                          <span>{item.quantity}</span>
-                          <button
-                            type="button"
-                            onClick={() => updateCartQuantity(item.key, 1)}
-                            aria-label={`Add one ${service.name}`}
-                          >+</button>
+                            className={styles.removeCartItem}
+                            onClick={() => removeFromCart(item.key)}
+                            aria-label={`Remove ${service.name}${option.label ? ` (${option.label})` : ''} from booking`}
+                          >
+                            <span className="material-icons" aria-hidden="true">delete_outline</span>
+                          </button>
                         </div>
                       </div>
                     )
@@ -883,6 +905,10 @@ export default function HomePage() {
                       We’ll confirm the price of selected options on WhatsApp.
                     </p>
                   )}
+                  <button type="button" className={styles.addMoreButton} onClick={goToMenu}>
+                    <span className="material-icons" aria-hidden="true">add</span>
+                    Add another treatment
+                  </button>
                 </div>
 
                 <form
