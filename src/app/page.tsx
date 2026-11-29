@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import styles from './page.module.css'
-import HeroScene from '@/components/hero/HeroScene'
+import HeroVideo from '@/components/hero/HeroVideo'
 import WhatsAppIcon from './components/WhatsAppIcon'
 import FreshaBooking from './components/FreshaBooking'
 import { HAS_FRESHA } from '@/lib/booking'
@@ -346,13 +346,13 @@ export default function HomePage() {
       </header>
 
       <main>
-        {/* ── Hero — Mnarani-style dark full-viewport ──────────────────────── */}
+        {/* ── Hero — looping AI-video background ───────────────────────────── */}
         <section id="hero" className={styles.hero} aria-label="Hero">
-          <HeroScene showControls={false} />
+          <HeroVideo />
           <div className={styles.heroScrim} aria-hidden="true" />
 
           {/* Content */}
-          <div className={`container ${styles.heroInner}`}>
+          <div className={styles.heroInner}>
             <div className={styles.heroText}>
 
               {/* Badge */}

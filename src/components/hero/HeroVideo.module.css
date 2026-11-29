@@ -1,0 +1,33 @@
+/* Fills the hero section. Parent section must be position:relative; overflow:hidden */
+.root { position: absolute; inset: 0; overflow: hidden; z-index: 0; background: #9cc3e0; }
+
+/* fills the gaps around the scaled-down desktop video (sky -> sea -> sand) */
+.back {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, #8fbde0 0, #c7dbe8 36%, #e4d6c2 40%, #2f88a8 41%, #2a7f9f 62%, #d9ccb2 65%, #7e6a50 100%);
+}
+
+/* Desktop: video scaled to 88% and anchored right, leaving room for the headline on the left */
+.poster, .video {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transform-origin: 100% 62%; transform: scale(0.88);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18%), linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, #000 18%), linear-gradient(180deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* Phones / portrait: the 9:16 clip, full width, anchored to the bottom (sky area on top holds the text) */
+@media (orientation: portrait), (max-width: 760px) {
+  .poster, .video {
+    object-fit: contain; object-position: center bottom; transform: none;
+    -webkit-mask-image: linear-gradient(180deg, transparent 11%, #000 18%);
+    -webkit-mask-composite: source-over;
+    mask-image: linear-gradient(180deg, transparent 11%, #000 18%);
+    mask-composite: add;
+  }
+}
+/* wider portrait screens (tablets): fill instead of letterbox */
+@media (orientation: portrait) and (min-aspect-ratio: 9/16) {
+  .poster, .video { object-fit: cover; object-position: center bottom; }
+}

@@ -104,48 +104,48 @@
   color: #fff !important;
 }
 
-/* ─── Hero — full-viewport dark (Mnarani-style) ──────────────────────────── */
+/* ─── Hero — looping video background ────────────────────────────────────── */
 .hero {
   position: relative;
+  overflow: hidden;
   height: 100svh;
-  min-height: 100svh;
   min-height: 640px;
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  justify-content: flex-start;
 }
 
+/* Scrim keeps the headline readable over the video (desktop: left-to-right) */
 .heroScrim {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(8,22,28,.78), rgba(8,22,28,.45) 38%, rgba(8,22,28,0) 62%),
+    linear-gradient(90deg, rgba(8,22,28,.86), rgba(8,22,28,.62) 36%, rgba(8,22,28,.2) 56%, rgba(8,22,28,0) 70%),
     linear-gradient(0deg, rgba(0,0,0,.25), transparent 30%);
 }
 
-/* Content wrapper */
+/* Content wrapper — text column on the left, scene fills the right */
 .heroInner {
   position: relative;
   z-index: 2;
+  width: 100%;
+  height: 100%;
   display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 48px;
-  padding: 80px 0 60px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: clamp(72px, 10vh, 120px) 6vw 60px;
 }
 
-/* Text block — left-aligned desktop, centred mobile */
+/* Text block — left-aligned desktop, top block on phones */
 .heroText {
-  max-width: 720px;
+  max-width: 540px;
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 22px;
   text-align: left;
 }
 
@@ -168,7 +168,7 @@
 /* Giant serif h1 */
 .heroH1 {
   font-family: 'Playfair Display', serif;
-  font-size: clamp(2.8rem, 7vw, 5.2rem);
+  font-size: clamp(2.2rem, min(3.8vw, 5.4vh), 3.5rem);
   font-weight: 700;
   color: #fff;
   line-height: 1.1;
@@ -188,12 +188,12 @@
 
 /* Italic subtitle */
 .heroSub {
-  font-size: clamp(1rem, 2vw, 1.25rem);
+  font-size: clamp(0.98rem, 1.4vw, 1.12rem);
   font-weight: 300;
   color: rgba(255, 255, 255, 0.78);
   font-style: italic;
   line-height: 1.7;
-  max-width: 600px;
+  max-width: 100%;
   margin: 0;
 }
 
@@ -212,12 +212,12 @@
   gap: 8px;
   background: var(--gold);
   color: #fff;
-  padding: 16px 36px;
+  padding: 15px 26px;
   border-radius: 999px;
-  font-size: 0.82rem;
+  font-size: 0.74rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   box-shadow: 0 0 0 0 rgba(197, 155, 39, 0.4);
 }
@@ -235,40 +235,16 @@
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.22);
   color: #fff;
-  padding: 16px 36px;
+  padding: 15px 26px;
   border-radius: 999px;
-  font-size: 0.82rem;
+  font-size: 0.74rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   transition: background 0.2s ease;
 }
 .heroBtnGlass:hover { background: rgba(255, 255, 255, 0.20); }
 
-/* Scroll Down indicator */
-.scrollDown {
-  position: absolute;
-  bottom: 28px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  color: rgba(255, 255, 255, 0.45);
-  animation: scrollBob 2s ease-in-out infinite;
-}
-.scrollLabel {
-  font-size: 0.6rem;
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
-  font-weight: 700;
-}
-@keyframes scrollBob {
-  0%, 100% { transform: translateX(-50%) translateY(0); }
-  50%       { transform: translateX(-50%) translateY(6px); }
-}
 @keyframes heroFadeUp {
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
@@ -1328,10 +1304,22 @@
   .headerPhoneText { display: none; }
 }
 
-@media (max-width: 760px) {
+/* Phones / portrait — text at the top, 9:16 gazebo clip in the lower half */
+@media (orientation: portrait), (max-width: 760px) {
   .heroScrim {
     background: linear-gradient(180deg, rgba(8,22,28,.82), rgba(8,22,28,.35) 40%, transparent 62%);
   }
+  .heroInner {
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 72px 6vw 60px;
+  }
+  .heroText { max-width: 100%; gap: 16px; }
+  .heroSub { display: none; }
+  .heroH1 { font-size: clamp(1.8rem, 8.4vw, 2.5rem); }
+  .heroBadge { font-size: 0.6rem; letter-spacing: 0.16em; padding: 7px 13px; line-height: 1.6; }
+  .heroBtnPrimary,
+  .heroBtnGlass { padding: 13px 20px; font-size: 0.7rem; }
 }
 
 @media (max-width: 767px) {
@@ -1339,22 +1327,6 @@
   .navLinks { display: none; }
   .navCta { display: none; }
   .logoText { font-size: 0.90rem; }
-
-  /* Hero — copy at the top, scene in the lower half */
-  .heroInner {
-    width: 100%;
-    height: 100%;
-    align-items: flex-start;
-    justify-content: flex-start;
-    padding-top: 32px;
-    padding-bottom: 56px;
-  }
-  .heroText { max-width: 620px; gap: 14px; text-align: left; align-items: flex-start; }
-  .heroSub { display: none; }
-  .heroActions { justify-content: flex-start; }
-  .heroBtnPrimary,
-  .heroBtnGlass { padding: 14px 28px; font-size: 0.76rem; }
-  .heroH1 { font-size: clamp(2.2rem, 9vw, 3.4rem); }
 
   /* Grids */
   .featureGrid,
