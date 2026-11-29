@@ -645,9 +645,9 @@ export default function HomePage() {
           <div className={styles.footerLinks}>
             <a href={PHONE_LINK} id="footer-phone">{PHONE_DISPLAY}</a>
             <span>·</span>
-            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" id="footer-instagram">Instagram</a>
+            <a href="https://www.instagram.com/waridiwellness.spa" target="_blank" rel="noopener noreferrer" id="footer-instagram">Instagram</a>
             <span>·</span>
-            <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" id="footer-tiktok">TikTok</a>
+            <a href="https://www.tiktok.com/@waridiwellness" target="_blank" rel="noopener noreferrer" id="footer-tiktok">TikTok</a>
             <span>·</span>
             <Link href="/privacy" id="footer-privacy">Privacy Policy</Link>
           </div>
