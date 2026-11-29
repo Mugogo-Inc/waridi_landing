@@ -119,8 +119,8 @@ const jsonLd = {
         'Zanzibar Wellness Rituals',
       ],
       sameAs: [
-        'https://www.instagram.com/waridi_wellness_spa?utm_source=qr&lqvp=MTJiZWhxc2hxYWdubg==',
-        'https://www.tiktok.com/@waridi_wellness_spa?_r=1&_t=ZS-9BoqamZlghz',
+        'https://instagram.com',
+        'https://tiktok.com',
         ...(HAS_FRESHA ? [FRESHA_VENUE_URL] : []),
       ],
       hasOfferCatalog: {
