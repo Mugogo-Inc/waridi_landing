@@ -1,19 +1,21 @@
 import type { Metadata } from 'next'
 import { HAS_FRESHA, FRESHA_VENUE_URL } from '@/lib/booking'
+import { services } from '@/lib/menu'
+import { faqs } from '@/lib/faq'
 import './globals.css'
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://waridiwellnessspa.com'),
-  title: 'Waridi Wellness Spa | Luxury Oceanfront Spa at Game Fish Lounge, Nungwi',
+  metadataBase: new URL('https://www.waridiwellnessspa.com'),
+  title: 'Waridi Wellness Spa | Luxury Oceanfront Spa at Game Fish Lodge, Nungwi',
   description:
-    'Waridi Wellness Spa opens Dec 2026 at Game Fish Lounge, Nungwi, Zanzibar. Beachfront herbal oil massages, free transport and 20% early bird off.',
+    'Waridi Wellness Spa opens Dec 2026 at Game Fish Lodge, Nungwi, Zanzibar. Beachfront herbal oil massages, free transport and 20% early bird off.',
   keywords:
-    'Waridi Wellness Spa, Spa at Game Fish Lounge, Nungwi Spa, Massage Zanzibar, Warm Herbal Oil Massage, Free Transport Nungwi Spa, Zanzibar Wellness',
+    'Waridi Wellness Spa, Spa at Game Fish Lodge, Nungwi Spa, Massage Zanzibar, Warm Herbal Oil Massage, Free Transport Nungwi Spa, Zanzibar Wellness',
   openGraph: {
     title: 'Waridi Wellness Spa | Opening December 2026 in Nungwi',
     description:
       'Experience beachside wellness with stunning views, warm herbal massages, and free Nungwi pickup. Claim 20% off today!',
-    url: 'https://waridiwellnessspa.com',
+    url: 'https://www.waridiwellnessspa.com',
     siteName: 'Waridi Wellness Spa',
     locale: 'en_US',
     type: 'website',
@@ -34,22 +36,57 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 }
 
+const spaOffers = services.flatMap((service) =>
+  service.options.map((option) => {
+    const offer: {
+      '@type': 'Offer'
+      itemOffered: { '@type': 'Service'; name: string; description: string }
+      priceCurrency: string
+      price?: string
+    } = {
+      '@type': 'Offer',
+      itemOffered: {
+        '@type': 'Service',
+        name: option.label.trim() === service.name.trim() ? service.name : `${service.name} (${option.label})`,
+        description: service.description,
+      },
+      priceCurrency: 'USD',
+    }
+    if (option.price != null) {
+      offer.price = String(option.price)
+    }
+    return offer
+  })
+)
+
+const faqPageJsonLd = {
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: faq.answer,
+    },
+  })),
+}
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
     {
-      '@type': 'HealthAndBeautyBusiness',
-      '@id': 'https://waridiwellnessspa.com/#spa',
+      '@type': 'DaySpa',
+      '@id': 'https://www.waridiwellnessspa.com/#spa',
       name: 'Waridi Wellness Spa',
-      alternateName: 'Waridi Wellness Spa at Game Fish Lounge',
-      url: 'https://waridiwellnessspa.com',
+      alternateName: 'Waridi Wellness Spa at Game Fish Lodge',
+      url: 'https://www.waridiwellnessspa.com',
       description:
-        'Luxury beachside wellness spa at Game Fish Lounge in Nungwi, Zanzibar. Featuring breathtaking ocean views, warm herbal oil massages, and complimentary Nungwi transport.',
+        'Luxury beachside wellness spa at Game Fish Lodge in Nungwi, Zanzibar. Featuring breathtaking ocean views, warm herbal oil massages, and complimentary Nungwi transport.',
       telephone: '+255776583434',
       priceRange: '$$',
       address: {
         '@type': 'PostalAddress',
-        streetAddress: 'At Game Fish Lounge, Beachfront',
+        streetAddress: 'At Game Fish Lodge, Beachfront',
         addressLocality: 'Nungwi',
         addressRegion: 'Zanzibar',
         addressCountry: 'TZ',
@@ -58,6 +95,15 @@ const jsonLd = {
         '@type': 'GeoCoordinates',
         latitude: '-5.7265',
         longitude: '39.2998',
+      },
+      containedInPlace: {
+        '@type': 'Place',
+        name: 'Game Fish Lodge, Nungwi, Zanzibar, Tanzania',
+      },
+      parentOrganization: {
+        '@type': 'Organization',
+        name: 'Mnarani Cinnamon Spa',
+        url: 'https://mnaranicinnamonspa.com',
       },
       openingHoursSpecification: {
         '@type': 'OpeningHoursSpecification',
@@ -73,15 +119,26 @@ const jsonLd = {
         'Zanzibar Wellness Rituals',
       ],
       sameAs: [
-        'https://www.instagram.com/waridiwellness.spa',
-        'https://www.tiktok.com/@waridiwellness',
+        'https://www.instagram.com/waridi_wellness_spa?utm_source=qr&lqvp=MTJiZWhxc2hxYWdubg==',
+        'https://www.tiktok.com/@waridi_wellness_spa?_r=1&_t=ZS-9BoqamZlghz',
         ...(HAS_FRESHA ? [FRESHA_VENUE_URL] : []),
       ],
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Waridi Wellness Spa Treatments Menu',
+        itemListElement: spaOffers.map((offer, index) => ({
+          '@type': 'Offer',
+          itemOffered: offer.itemOffered,
+          priceCurrency: offer.priceCurrency,
+          ...(offer.price != null ? { price: offer.price } : {}),
+          position: index + 1,
+        })),
+      },
       potentialAction: {
         '@type': 'ReserveAction',
         target: {
           '@type': 'EntryPoint',
-          urlTemplate: HAS_FRESHA ? FRESHA_VENUE_URL : 'https://waridiwellnessspa.com/#prebook',
+          urlTemplate: 'https://www.waridiwellnessspa.com/#prebook',
           inLanguage: 'en-US',
           actionPlatform: [
             'http://schema.org/DesktopWebPlatform',
@@ -95,10 +152,14 @@ const jsonLd = {
       },
     },
     {
+      '@type': 'FAQPage',
+      mainEntity: faqPageJsonLd.mainEntity,
+    },
+    {
       '@type': 'HealthAndBeautyBusiness',
-      '@id': 'http://www.mnaranicinnamonspa.com/#spa',
+      '@id': 'https://mnaranicinnamonspa.com',
       name: 'Mnarani Cinnamon Spa',
-      url: 'http://www.mnaranicinnamonspa.com/',
+      url: 'https://mnaranicinnamonspa.com',
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'Nungwi',

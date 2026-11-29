@@ -47,7 +47,7 @@ export default function PrivacyPage() {
               <h2>1. Who we are</h2>
               <p>
                 Waridi Wellness Spa is a wellness and spa business located at Game
-                Fish Lounge, Nungwi, Zanzibar, Tanzania. In this policy, “we”, “us”,
+                Fish Lodge, Nungwi, Zanzibar, Tanzania. In this policy, “we”, “us”,
                 and “our” refer to Waridi Wellness Spa.
               </p>
             </section>
@@ -216,7 +216,7 @@ export default function PrivacyPage() {
       <footer className={pageStyles.footer}>
         <div className={`container ${pageStyles.footerInner}`}>
           <p className={pageStyles.footerCopy}>
-            Waridi Wellness Spa — Game Fish Lounge, Nungwi, Zanzibar
+            Waridi Wellness Spa — Game Fish Lodge, Nungwi, Zanzibar
           </p>
           <div className={pageStyles.footerLinks}>
             <a href={PHONE_LINK}>{PHONE_DISPLAY}</a>

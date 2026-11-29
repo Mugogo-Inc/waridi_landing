@@ -8,6 +8,8 @@ import HeroVideo from '@/components/hero/HeroVideo'
 import WhatsAppIcon from './components/WhatsAppIcon'
 import FreshaBooking from './components/FreshaBooking'
 import { HAS_FRESHA } from '@/lib/booking'
+import { services, type ServiceOption, type SpaService } from '@/lib/menu'
+import { faqs } from '@/lib/faq'
 
 const WA_NUMBER = '255776583434'
 const WA_MSG_DEFAULT = encodeURIComponent(
@@ -20,196 +22,12 @@ const BOOKING_MIN_DATE = '2026-12-01'
 const MAPS_LINK =
   'https://www.google.com/maps/place/Waridi+Wellness+Spa/@-5.7280604,39.3099939,17z/data=!3m1!4b1!4m6!3m5!1s0x4ef7a1f8fb530f47:0x19b9156216f10d!8m2!3d-5.7280604!4d39.3099939!16s%2Fg%2F11z_67f6k5?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D'
 
-type ServiceOption = {
-  id: string
-  label: string
-  price: number | null
-}
-
-type SpaService = {
-  id: string
-  name: string
-  category: string
-  description: string
-  options: ServiceOption[]
-}
-
 type CartItem = {
   key: string
   serviceId: string
   optionId: string
   quantity: number
 }
-
-const services: SpaService[] = [
-  {
-    id: 'deep-tissue',
-    name: "Waridi's Deep Tissue",
-    category: 'Massages',
-    description:
-      'Focused, firm pressure reaches deeper muscle layers and connective tissue to ease knots and support mobility.',
-    options: [
-      { id: '60', label: '1 hour', price: 35 },
-      { id: '90', label: '90 minutes', price: 45 },
-    ],
-  },
-  {
-    id: 'tulia',
-    name: 'Tulia (Relaxing)',
-    category: 'Massages',
-    description:
-      'A gentle full-body massage with long, flowing strokes and light-to-moderate pressure for a calmer, more restful feel.',
-    options: [
-      { id: '60', label: '1 hour', price: 25 },
-      { id: '90', label: '90 minutes', price: 45 },
-    ],
-  },
-  {
-    id: 'aromatherapy',
-    name: 'Aromatherapy',
-    category: 'Massages',
-    description:
-      'A relaxing massage with essential oils, incense, and candlelight for a soothing sensory experience.',
-    options: [
-      { id: '60', label: '1 hour', price: 30 },
-      { id: '90', label: '90 minutes', price: 50 },
-    ],
-  },
-  {
-    id: 'warm-herbal-oil',
-    name: 'Warm Herbal Oil',
-    category: 'Massages',
-    description:
-      'A traditional soothing massage using warmed herbal oils, spices, and rhythmic strokes.',
-    options: [
-      { id: '60', label: '1 hour', price: 30 },
-      { id: '90', label: '90 minutes', price: 50 },
-    ],
-  },
-  {
-    id: 'hot-stone',
-    name: 'Hot Stone',
-    category: 'Massages',
-    description:
-      'A restorative treatment using heated volcanic stones to ease tension and encourage deep relaxation.',
-    options: [
-      { id: '75', label: '75 minutes', price: 40 },
-      { id: '90', label: '90 minutes', price: 55 },
-    ],
-  },
-  {
-    id: 'back-neck-shoulders',
-    name: 'Back, Neck & Shoulders',
-    category: 'Massages',
-    description:
-      'A focused upper-body massage for the areas where everyday tension tends to build.',
-    options: [{ id: '30', label: '30 minutes', price: 15 }],
-  },
-  {
-    id: 'foot-leg',
-    name: 'Foot & Leg Massage',
-    category: 'Massages',
-    description:
-      'A restorative foot and leg treatment with friction, skin rolling, and pressure-point techniques.',
-    options: [
-      { id: '40', label: '40 minutes', price: 20 },
-      { id: '90', label: '1 hour 30 minutes', price: null },
-    ],
-  },
-  {
-    id: 'tabasamu',
-    name: 'Tabasamu',
-    category: 'Massages',
-    description:
-      'A side-by-side relaxing massage experience to share with someone special.',
-    options: [{ id: '60', label: '1 hour', price: 50 }],
-  },
-  {
-    id: 'waridi-specialty',
-    name: 'Waridi Specialty',
-    category: 'Packages',
-    description:
-      'A royal spa ritual with a full-body scrub, a relaxing massage, and a deep-cleansing facial.',
-    options: [{ id: '150', label: '2 hours 30 minutes', price: 75 }],
-  },
-  {
-    id: 'run-away-with-you',
-    name: 'Run Away With You',
-    category: 'Packages',
-    description:
-      'A relaxing massage and facial to enjoy together with a partner, friend, or family member.',
-    options: [
-      { id: '1-person', label: '1 person · 2 hours', price: 50 },
-      { id: '2-people', label: '2 people · 2 hours', price: 100 },
-    ],
-  },
-  {
-    id: 'after-safari',
-    name: 'After Safari',
-    category: 'Packages',
-    description:
-      'A coconut body scrub followed by a relaxing massage with rose-infused coconut oil.',
-    options: [{ id: '120', label: '2 hours', price: 50 }],
-  },
-  {
-    id: 'pambo',
-    name: 'Pambo',
-    category: 'Packages',
-    description:
-      'A full-body massage paired with your choice of a manicure or pedicure.',
-    options: [{ id: '110', label: '1 hour 50 minutes', price: 50 }],
-  },
-  {
-    id: 'face-treatment',
-    name: 'Face Treatment',
-    category: 'Facials & grooming',
-    description:
-      'A rejuvenating facial with organic skincare, plus your choice of a foot or head massage.',
-    options: [{ id: '50', label: '50 minutes', price: 30 }],
-  },
-  {
-    id: 'hand-foot-grooming',
-    name: 'Hands & Feet Grooming',
-    category: 'Facials & grooming',
-    description:
-      'Nourishing grooming treatments with natural oils to leave hands or feet feeling soft and cared for.',
-    options: [
-      { id: 'pedicure', label: 'Pedicure', price: 25 },
-      { id: 'pedicure-gel', label: 'Pedicure with gel', price: 30 },
-      { id: 'manicure', label: 'Manicure', price: 20 },
-      { id: 'manicure-gel', label: 'Manicure with gel', price: 25 },
-      { id: 'acrylic', label: 'Acrylic / stick-ons', price: 35 },
-    ],
-  },
-  {
-    id: 'waxing',
-    name: 'Waxing',
-    category: 'Waxing',
-    description: 'Choose the waxing treatment that suits you.',
-    options: [
-      { id: 'bikini', label: 'Bikini line', price: 30 },
-      { id: 'full-leg', label: 'Full leg', price: 35 },
-      { id: 'half-leg', label: 'Half leg', price: 20 },
-      { id: 'full-arm', label: 'Full arm', price: 30 },
-      { id: 'half-arm', label: 'Half arm', price: 20 },
-      { id: 'underarm', label: 'Underarm', price: 15 },
-    ],
-  },
-  {
-    id: 'hair-braiding',
-    name: 'Hair Braiding',
-    category: 'Finishing touches',
-    description: 'Braiding styles are tailored to your preference; final price depends on the style.',
-    options: [{ id: 'starting-price', label: 'Starting price', price: 30 }],
-  },
-  {
-    id: 'henna',
-    name: 'Henna',
-    category: 'Finishing touches',
-    description: 'Add a little island-inspired detail with a henna design.',
-    options: [{ id: 'standard', label: 'Henna', price: 10 }],
-  },
-]
 
 const serviceCategories = [
   'All',
@@ -224,7 +42,7 @@ const features = [
   {
     icon: 'waves',
     title: 'Oceanfront View',
-    desc: "Relax to the natural rhythm of ocean waves right at the iconic Game Fish Lounge beachfront location in Nungwi.",
+    desc: "Relax to the natural rhythm of ocean waves right at the iconic Game Fish Lodge beachfront location in Nungwi.",
   },
   {
     icon: 'directions_car',
@@ -370,7 +188,7 @@ export default function HomePage() {
               {/* Badge */}
               <div className={`${styles.heroBadgeWrap} ${styles.heroStagger1}`}>
                 <span className={styles.heroBadge}>
-                  Opening December 2026 &nbsp;·&nbsp; At Game Fish Lounge, Nungwi
+                  Opening December 2026 &nbsp;·&nbsp; At Game Fish Lodge, Nungwi
                 </span>
               </div>
 
@@ -391,7 +209,7 @@ export default function HomePage() {
               <div className={`${styles.heroActions} ${styles.heroStagger4}`}>
                 <a id="hero-cta-btn" href="#prebook" className={styles.heroBtnPrimary}>
                   Book Online — Claim 20% Off
-                  <i className="material-icons" style={{fontSize:'18px'}}>arrow_forward</i>
+                  <i className="material-icons" style={{fontSize:'18px'}} aria-hidden="true">arrow_forward</i>
                 </a>
                 <a id="hero-explore-btn" href="#treatments" className={styles.heroBtnGlass}>
                   Explore Treatments
@@ -448,7 +266,7 @@ export default function HomePage() {
 
                 <p className={styles.comingSoonDesc}>
                   We are putting the final touches on Zanzibar&apos;s most anticipated
-                  beachside wellness retreat at Game Fish Lounge. Be among the first to
+                  beachside wellness retreat at Game Fish Lodge. Be among the first to
                   experience our restorative rituals.
                 </p>
 
@@ -724,13 +542,35 @@ export default function HomePage() {
         </section>
 
 
+        {/* ── FAQ — collapsible, synced with FAQPage JSON-LD ─────────────────── */}
+        <section className={`section ${styles.faqSection}`} aria-labelledby="faq-heading">
+          <div className="container">
+            <div className={`${styles.sectionHeader} reveal`}>
+              <h2 id="faq-heading">Frequently Asked Questions</h2>
+              <div className="divider" />
+              <p className={styles.sectionSub}>
+                Everything you need to know before your December escape to Nungwi.
+              </p>
+            </div>
+            <div className={styles.faqList}>
+              {faqs.map((faq) => (
+                <details key={faq.question} className={styles.faqItem}>
+                  <summary>{faq.question}</summary>
+                  <p>{faq.answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+
         {/* ── Location Strip ────────────────────────────────────────────── */}
         <section className={`section-sm ${styles.locationStrip}`} aria-label="Location">
           <div className={`container ${styles.locationInner}`}>
             <div className={`${styles.locationText} reveal`}>
-              <h2 className={styles.locationTitle}>Find Us at Game Fish Lounge</h2>
+              <h2 className={styles.locationTitle}>Find Us at Game Fish Lodge</h2>
               <p className={styles.locationDesc}>
-                Nestled right on the beachfront at the iconic Game Fish Lounge,
+                Nestled right on the beachfront at the iconic Game Fish Lodge,
                 Nungwi — one of Zanzibar&apos;s most sought-after coastal destinations.
               </p>
               <div className={styles.locationActions}>
@@ -793,14 +633,21 @@ export default function HomePage() {
           />
           <div className={styles.footerDivider} />
           <p className={styles.footerCopy}>
-            Waridi Wellness Spa — Game Fish Lounge, Nungwi, Zanzibar
+            Waridi Wellness Spa — Game Fish Lodge, Nungwi, Zanzibar
+          </p>
+          <p className={styles.footerMnarani}>
+            Waridi Wellness Spa is brought to you by the team behind{' '}
+            <a href="https://mnaranicinnamonspa.com" target="_blank" rel="noopener noreferrer" id="footer-mnarani">
+              Mnarani Cinnamon Spa
+            </a>
+            . Part of Nungwi&apos;s premier wellness community.
           </p>
           <div className={styles.footerLinks}>
             <a href={PHONE_LINK} id="footer-phone">{PHONE_DISPLAY}</a>
             <span>·</span>
-            <a href="https://instagram.com/waridiwellness.spa" target="_blank" rel="noopener noreferrer" id="footer-instagram">Instagram</a>
+            <a href="https://www.instagram.com/waridi_wellness_spa?utm_source=qr&lqvp=MTJiZWhxc2hxYWdubg==" target="_blank" rel="noopener noreferrer" id="footer-instagram">Instagram</a>
             <span>·</span>
-            <a href="https://tiktok.com/@waridiwellness" target="_blank" rel="noopener noreferrer" id="footer-tiktok">TikTok</a>
+            <a href="https://www.tiktok.com/@waridi_wellness_spa?_r=1&_t=ZS-9BoqamZlghz" target="_blank" rel="noopener noreferrer" id="footer-tiktok">TikTok</a>
             <span>·</span>
             <Link href="/privacy" id="footer-privacy">Privacy Policy</Link>
           </div>
