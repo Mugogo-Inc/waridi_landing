@@ -6,13 +6,13 @@ import './globals.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.waridiwellnessspa.com'),
-  title: 'Waridi Wellness Spa | Luxury Oceanfront Spa at Game Fish Lodge, Nungwi',
+  title: 'Waridi Wellness Spa | Luxury Spa in Nungwi, Zanzibar',
   description:
     'Waridi Wellness Spa opens Dec 2026 at Game Fish Lodge, Nungwi, Zanzibar. Beachfront herbal oil massages, free transport and 20% early bird off.',
   keywords:
     'Waridi Wellness Spa, Spa at Game Fish Lodge, Nungwi Spa, Massage Zanzibar, Warm Herbal Oil Massage, Free Transport Nungwi Spa, Zanzibar Wellness',
   openGraph: {
-    title: 'Waridi Wellness Spa | Opening December 2026 in Nungwi',
+    title: 'Waridi Wellness Spa | Luxury Spa in Nungwi, Zanzibar',
     description:
       'Experience beachside wellness with stunning views, warm herbal massages, and free Nungwi pickup. Claim 20% off today!',
     url: 'https://www.waridiwellnessspa.com',
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Waridi Wellness Spa | Nungwi, Zanzibar',
+    title: 'Waridi Wellness Spa | Luxury Spa in Nungwi, Zanzibar',
     description: 'Luxury beachfront spa opening December 2026. Claim 20% early bird offer.',
   },
   robots: { index: true, follow: true },
